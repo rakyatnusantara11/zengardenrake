@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen Garden Rake — Golden Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== AUTH SCREEN ========== -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="sand-texture"></div>
+    <div class="ripple r1"></div>
+    <div class="ripple r2"></div>
+    <div class="ripple r3"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="brand">
+      <div class="logo-mark">禅</div>
+      <h1>Zen Garden Rake</h1>
+      <p class="tagline">Play. Grow. Give.</p>
+      <p class="brand-sub">by Golden Flow · <span>@gochandra11</span></p>
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sudah Punya Akun</button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Daftar Baru</button>
+    </div>
+
+    <!-- LOGIN FORM — email only -->
+    <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Kamu</label>
+        <input type="email" id="login-email" placeholder="kamu@email.com" maxlength="100" autocomplete="email">
+        <span class="field-hint">Email yang kamu pakai saat daftar</span>
+      </div>
+
+      <button type="submit" class="btn-primary" id="login-btn">
+        <span class="btn-text">Masuk ke Garden</span>
+        <span class="btn-loader hidden">Loading…</span>
+      </button>
+
+      <p class="form-footer">Belum punya akun? <a href="#" onclick="switchTab('register');return false;">Daftar di sini</a></p>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Nama Kamu</label>
+        <input type="text" id="reg-name" placeholder="cth. Budi Santoso" maxlength="40" autocomplete="name">
+      </div>
+
+      <div class="form-group">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" id="reg-email" placeholder="kamu@email.com" maxlength="100" autocomplete="email">
+        <span class="field-hint">Email ini akan dipakai untuk login nanti</span>
+      </div>
+
+      <button type="submit" class="btn-primary" id="register-btn">
+        <span class="btn-text">Buat Akun Garden</span>
+        <span class="btn-loader hidden">Membuat akun…</span>
+      </button>
+
+      <p class="form-footer">Sudah punya akun? <a href="#" onclick="switchTab('login');return false;">Login di sini</a></p>
+    </form>
+
+    <!-- MESSAGE BOX -->
+    <div id="auth-message" class="message-box hidden"></div>
+
+    <!-- SUCCESS -->
+    <div id="register-success" class="success-card hidden">
+      <p class="success-title">🎋 Selamat Datang di Garden!</p>
+      <p class="success-sub">Akun berhasil dibuat dengan email:</p>
+      <div class="player-id-display" id="new-player-email">—</div>
+      <p class="success-hint">Gunakan email ini untuk login kapanpun 🌿</p>
+      <button class="btn-primary" onclick="enterGame()" style="margin-top:16px;">Mulai Meditasi →</button>
+    </div>
+
+    <div class="infaq-note">
+      <span>🌿 Ingin berdonasi? Hubungi kami</span>
+      <a href="https://wa.me/62895322412300" target="_blank">WhatsApp Golden Flow</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div id="game-screen" class="screen">
+  <header class="game-header">
+    <div class="header-left">
+      <span class="game-logo">禅</span>
+      <span class="game-title">Zen Garden Rake</span>
+    </div>
+    <div class="header-right">
+      <span class="player-greeting" id="player-greeting">Hello, Raker</span>
+      <span class="garden-count" id="garden-count-badge">0 gardens</span>
+      <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <!-- Canvas area -->
+  <main class="game-main">
+    <canvas id="zen-canvas"></canvas>
+    <div class="canvas-overlay" id="canvas-overlay">
+      <div class="start-card">
+        <p class="start-zen">一</p>
+        <p class="start-msg">Sentuh pasir untuk mulai meditasi</p>
+        <p class="start-sub">Tidak ada pola yang salah. Biarkan tanganmu bergerak.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="game-footer">
+    <!-- Tool scroll bar -->
+    <div class="tools-wrapper">
+      <div class="footer-tools" id="footer-tools">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Action controls -->
+    <div class="footer-actions">
+      <select class="season-select" id="season-select">
+        <option value="spring">🌸 Musim Semi</option>
+        <option value="summer">🌿 Musim Panas</option>
+        <option value="autumn">🍁 Musim Gugur</option>
+        <option value="winter">❄ Musim Dingin</option>
+      </select>
+      <button class="btn-action btn-undo" id="btn-undo" title="Undo">↩ Undo</button>
+      <button class="btn-action btn-clear" id="btn-clear" title="Hapus semua">🗑 Reset</button>
+      <button class="btn-action btn-save" onclick="handleSaveGarden()">💾 Simpan</button>
+      <button class="btn-action btn-share" onclick="handleShare()">↗ Share</button>
+    </div>
+  </footer>
+
+  <!-- Share modal -->
+  <div id="share-modal" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-card">
+      <h2>Bagikan Ketenangan 🌿</h2>
+      <p>Sebarkan kedamaian ke orang-orang tersayangmu.</p>
+      <div class="share-buttons">
+        <a class="share-btn wa" id="share-wa-btn" href="#" target="_blank">📱 WhatsApp</a>
+        <a class="share-btn ig" href="https://instagram.com/gochandra11" target="_blank">📷 Instagram @gochandra11</a>
+      </div>
+      <div class="infaq-section">
+        <p class="infaq-title">🌼 Garden of Giving — Infaq</p>
+        <p class="infaq-desc">Ingin bersedekah lewat Golden Flow?</p>
+        <a href="https://wa.me/62895322412300" target="_blank" class="btn-infaq">💬 Hubungi via WhatsApp</a>
+      </div>
+      <button class="btn-close-modal" onclick="document.getElementById('share-modal').classList.add('hidden')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
